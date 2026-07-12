@@ -1,0 +1,30 @@
+{
+  "name": "@ozgureyilmaz/pi-orchestrator",
+  "version": "0.1.0",
+  "description": "plan big, execute small orchestration for pi",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "pi-orchestrator": "bin/pi-orchestrator"
+  },
+  "files": ["bin", "prompts", "src", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "node --test && sh -n bin/pi-orchestrator",
+    "prepack": "npm test"
+  },
+  "keywords": ["pi", "coding-agent", "multi-agent", "orchestration", "workers"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ozgureyilmaz/pi-orchestrator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ozgureyilmaz/pi-orchestrator/issues"
+  },
+  "homepage": "https://github.com/ozgureyilmaz/pi-orchestrator#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "0.80.6"
+  }
+}

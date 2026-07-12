@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+SOURCE=$0
+while [ -h "$SOURCE" ]; do
+  LINK_DIR=$(CDPATH= cd -- "$(dirname -- "$SOURCE")" && pwd)
+  TARGET=$(readlink "$SOURCE")
+  case "$TARGET" in
+    /*) SOURCE=$TARGET ;;
+    *) SOURCE=$LINK_DIR/$TARGET ;;
+  esac
+done
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$SOURCE")/.." && pwd)
+LOCAL_PI="$ROOT_DIR/node_modules/.bin/pi"
+
+if [ -n "${PI_ORCHESTRATOR_BINARY:-}" ]; then
+  PI_BIN=$PI_ORCHESTRATOR_BINARY
+elif [ -x "$LOCAL_PI" ]; then
+  PI_BIN=$LOCAL_PI
+else
+  echo "pi-orchestrator: runtime missing; run npm install in $ROOT_DIR" >&2
+  exit 1
+fi
+
+ORCHESTRATOR_MODEL=${PI_ORCHESTRATOR_MODEL:-openai-codex/gpt-5.6-sol}
+ORCHESTRATOR_THINKING=${PI_ORCHESTRATOR_THINKING:-high}
+
+export PI_ORCHESTRATOR_BINARY="$PI_BIN"
+export PI_ORCHESTRATOR_MODEL="$ORCHESTRATOR_MODEL"
+export PI_ORCHESTRATOR_WORKER_MODEL=${PI_ORCHESTRATOR_WORKER_MODEL:-openai-codex/gpt-5.6-terra}
+export PI_ORCHESTRATOR_WORKER_THINKING=${PI_ORCHESTRATOR_WORKER_THINKING:-medium}
+export PI_ORCHESTRATOR_MAX_CONCURRENCY=${PI_ORCHESTRATOR_MAX_CONCURRENCY:-4}
+export PI_TELEMETRY=${PI_TELEMETRY:-0}
+
+exec "$PI_BIN" \
+  --model "$ORCHESTRATOR_MODEL" \
+  --thinking "$ORCHESTRATOR_THINKING" \
+  --no-extensions \
+  --no-builtin-tools \
+  --extension "$ROOT_DIR/src/extension.ts" \
+  --append-system-prompt "$ROOT_DIR/prompts/orchestrator.md" \
+  "$@"
